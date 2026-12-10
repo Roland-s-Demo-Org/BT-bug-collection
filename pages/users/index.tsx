@@ -5,8 +5,17 @@ import Card from "@components/common/card/Card";
 import IUser from "@interfaces/IUser";
 import Image from "next/image";
 import s from "./Users.module.scss";
-import defaultAvatar from "@images/defaultAvatar.png";
 import { MainLayout } from "@layouts/index";
+import DOMPurify from 'dompurify';
+
+function sanitizeHtml(html: string | null | undefined) {
+  return html
+    ? DOMPurify.sanitize(html, {
+        ALLOWED_TAGS: ['span', 'p'],
+        ALLOWED_ATTR: ['class'],
+      })
+    : '';
+}
 
 const UserDetailLabel: React.FC<{ text: string }> = ({ text }) => (
   <p className={s.userDetailLabel}>{text}</p>
@@ -17,7 +26,7 @@ const UserDetail: React.FC<{ user: IUser }> = ({ user }) => (
     <div className={s.cardContent}>
       <div className={s.avatarWrapper}>
         <Image
-          src={user.avatar || defaultAvatar}
+          src={user.avatar || "/images/defaultAvatar.png"}
           alt="avatar"
           width={50}
           height={50}
@@ -32,7 +41,7 @@ const UserDetail: React.FC<{ user: IUser }> = ({ user }) => (
         {user.bio ? (
           <div
             className={s.bio}
-            dangerouslySetInnerHTML={{ __html: user.bio }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(user.bio) }}
           />
         ) : (
           <div className={s.bio}>No bio set</div>
