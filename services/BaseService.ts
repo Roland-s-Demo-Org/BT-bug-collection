@@ -42,10 +42,28 @@ class BaseService {
     this.instance.interceptors.response.use(
       (response) => response,
       (error) => {
+        const isSafeRedirectUrl = (url: string) => {
+          if (!url) {
+            return false;
+          }
+          try {
+            const parsed = new URL(
+              String(url).replace(/[\t\n\r]/g, ""),
+              window.location.origin
+            );
+            return (
+              parsed.origin === window.location.origin &&
+              (parsed.protocol === "http:" || parsed.protocol === "https:")
+            );
+          } catch (e) {
+            return false;
+          }
+        };
         if (
           typeof window !== "undefined" &&
           error.response?.status === 401 &&
-          error.response?.data?.retUrl
+          error.response?.data?.retUrl &&
+          isSafeRedirectUrl(decodeURL(error.response?.data?.retUrl))
         ) {
           window.location.href = decodeURL(error.response?.data?.retUrl);
           return;
